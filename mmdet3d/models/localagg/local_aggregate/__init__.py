@@ -1,0 +1,178 @@
+#
+# Copyright (C) 2023, Inria
+# GRAPHDECO research group, 
+# All rights reserved.
+#
+# This software is free for non-commercial, research and evaluation use 
+# under the terms of the LICENSE.md file.
+#
+# For inquiries contact  george.drettakis@inria.fr
+#
+
+import torch.nn as nn
+import torch
+import torch.nn.functional as F
+from . import _C
+
+
+class _LocalAggregate(torch.autograd.Function):
+    @staticmethod
+    def forward(
+        ctx,
+        pts,
+        points_int,
+        means3D,
+        means3D_int,
+        opacities,
+        semantics,
+        radii,
+        cov3D,
+        H, W, D
+    ):
+
+        # Restructure arguments the way that the C++ lib expects them
+        args = (
+            pts,
+            points_int,
+            means3D,
+            means3D_int,
+            opacities,
+            semantics,
+            radii,
+            cov3D,
+            H, W, D
+        )
+        # Invoke C++/CUDA rasterizer
+        num_rendered, num_buckets, logits, geomBuffer, binningBuffer, imgBuffer, sampleBuffer = _C.local_aggregate(*args) # todo
+        
+        # Keep relevant tensors for backward
+        ctx.num_rendered = num_rendered
+        ctx.num_buckets = num_buckets
+        ctx.H = H
+        ctx.W = W
+        ctx.D = D
+        ctx.save_for_backward(
+            geomBuffer, 
+            binningBuffer, 
+            imgBuffer, 
+            sampleBuffer,
+            means3D,
+            pts,
+            points_int,
+            cov3D,
+            opacities,
+            semantics
+        )
+        return logits
+
+    @staticmethod # todo
+    def backward(ctx, out_grad):
+
+        # Restore necessary values from context
+        num_rendered = ctx.num_rendered
+        H = ctx.H
+        W = ctx.W
+        D = ctx.D
+        num_buckets = ctx.num_buckets
+        geomBuffer, binningBuffer, imgBuffer, sampleBuffer, means3D, pts, points_int, cov3D, opacities, semantics = ctx.saved_tensors
+
+        # Restructure args as C++ method expects them
+        args = (
+            geomBuffer,
+            binningBuffer,
+            imgBuffer,
+            num_buckets,
+            sampleBuffer,
+            H, W, D,
+            num_rendered,
+            means3D,
+            pts,
+            points_int,
+            cov3D,
+            opacities,
+            semantics,
+            out_grad)
+
+        # Compute gradients for relevant tensors by invoking backward method
+        means3D_grad, opacity_grad, semantics_grad, cov3D_grad = _C.local_aggregate_backward(*args)
+
+        grads = (
+            None,
+            None,
+            means3D_grad,
+            None,
+            opacity_grad,
+            semantics_grad,
+            None,
+            cov3D_grad,
+            None, None, None
+        )
+
+        return grads
+
+class LocalAggregator(nn.Module):
+    def __init__(self, scale_multiplier, H, W, D, pc_min, grid_size,
+                 inv_softmax=False, debug_checks=False):
+        super().__init__()
+        self.scale_multiplier = scale_multiplier
+        self.H = H
+        self.W = W
+        self.D = D
+        self.register_buffer('pc_min', torch.tensor(pc_min, dtype=torch.float).unsqueeze(0))
+        self.grid_size = grid_size
+        self.inv_softmax = inv_softmax
+        self.debug_checks = debug_checks
+
+    def forward(
+        self, 
+        pts,
+        means3D, 
+        opacities, 
+        semantics, 
+        scales, 
+        cov3D): 
+
+        assert pts.shape[0] == 1
+        pts = pts.squeeze(0)
+        assert not pts.requires_grad
+        means3D = means3D.squeeze(0)
+        opacities = opacities.squeeze(0)
+        semantics = semantics.squeeze(0)
+        scales = scales.detach().squeeze(0)
+        cov3D = cov3D.squeeze(0)
+
+        points_int = ((pts - self.pc_min) / self.grid_size).to(torch.int)
+        means3D_int = ((means3D.detach() - self.pc_min) / self.grid_size).to(torch.int)
+        radii = torch.ceil(scales.max(dim=-1)[0] * self.scale_multiplier / self.grid_size).to(torch.int)
+
+        if self.debug_checks:
+            assert points_int.min() >= 0
+            assert points_int[:, 0].max() < self.H
+            assert points_int[:, 1].max() < self.W
+            assert points_int[:, 2].max() < self.D
+            assert means3D_int.min() >= 0
+            assert means3D_int[:, 0].max() < self.H
+            assert means3D_int[:, 1].max() < self.W
+            assert means3D_int[:, 2].max() < self.D
+            assert radii.min() >= 1
+
+        cov3D = cov3D.flatten(1)[:, [0, 4, 8, 1, 5, 2]]
+
+        # print('pts shape:', pts.shape)
+        # Invoke C++/CUDA rasterization routine
+        logits = _LocalAggregate.apply(
+            pts,
+            points_int,
+            means3D,
+            means3D_int,
+            opacities,
+            semantics,
+            radii,
+            cov3D,
+            self.H, self.W, self.D
+        )
+
+        if not self.inv_softmax:
+            return logits # n, c
+        else:
+            assert False
