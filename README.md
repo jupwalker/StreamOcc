@@ -1,6 +1,7 @@
 # StreamOcc: 4D Gaussian Splatting for Stream Occupancy Forecasting
 
 ![Conference](https://img.shields.io/badge/Conference-AAAI%202027-blue)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.05243-b31b1b.svg)](https://arxiv.org/abs/2612.05243)
 
 **Official implementation of StreamOcc, accepted to AAAI 2027 (Main Technical Track).**
 
@@ -40,6 +41,15 @@ bash tools/dist_test.sh \
 ## Citation
 
 If you find StreamOcc useful in your research, please consider citing our paper.
+
+```bibtex
+@article{wu2026streamocc,
+  title={StreamOcc: 4D Gaussian Splatting for Stream Occupancy Forecasting},
+  author={Wu, Ye and Song, Ruiqi and Zeng, Nanxin and Cheng, Junjie and Li, Ximiao and Ai, Yunfeng},
+  journal={arXiv preprint arXiv:2612.05243},
+  year={2026}
+}
+```
 
 ## Acknowledgements
 
