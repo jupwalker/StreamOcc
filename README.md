@@ -2,6 +2,7 @@
 
 ![Conference](https://img.shields.io/badge/Conference-AAAI%202027-blue)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.05243-b31b1b.svg)](https://arxiv.org/abs/2612.05243)
+[![Project Page](https://img.shields.io/badge/Project-Page-green)](https://jupwalker.github.io/StreamOcc/)
 
 **Official implementation of StreamOcc, accepted to AAAI 2027 (Main Technical Track).**
 
