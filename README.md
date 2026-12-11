@@ -10,7 +10,7 @@
 
 ## Introduction
 
-StreamOcc is a camera-based 4D occupancy forecasting and trajectory-planning framework built on MMDetection3D. It represents the future scene as a unified and continuous 4D Gaussian field, enabling flexible temporal sampling and efficient occupancy forecasting.
+StreamOcc is a continuous 4D Gaussian framework for occupancy forecasting and trajectory planning in autonomous driving. It models the entire future scene as a unified 4D Gaussian field, enabling flexible temporal sampling and efficient occupancy forecasting.
 
 This repository contains the temporal nuScenes configuration, model implementation, and planning evaluation utilities.
 
@@ -43,4 +43,4 @@ If you find StreamOcc useful in your research, please consider citing our paper.
 
 ## Acknowledgements
 
-This project is built on [MMDetection3D](https://github.com/open-mmlab/mmdetection3d). We thank the open-source community for their valuable contributions.
+We sincerely thank the authors of SparseWorld for their excellent work and contributions to the research community.
