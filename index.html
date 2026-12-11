@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StreamOcc | AAAI 2027 — 4D Gaussian Occupancy Forecasting</title><meta name="description" content="StreamOcc (AAAI 2027): 4D Gaussian Splatting for Stream Occupancy Forecasting. Explore interactive future occupancy predictions and trajectory planning."><link rel="canonical" href="https://jupwalker.github.io/StreamOcc/"><meta property="og:title" content="StreamOcc | AAAI 2027"><meta property="og:description" content="Continuous 4D Gaussian occupancy forecasting and trajectory planning."><meta property="og:url" content="https://jupwalker.github.io/StreamOcc/"><meta property="og:image" content="https://jupwalker.github.io/StreamOcc/assets/method.png"><style>
 *{box-sizing:border-box}body{margin:0;background:white;color:#292433;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont, sans-serif}main{max-width:1080px;margin:auto;padding:0 24px 60px}header{text-align:center;padding:65px 0 25px}h1{font-size:clamp(30px,4.4vw,48px);line-height:1.13;letter-spacing:-.035em;margin:18px 0 25px;color:#330137}h2{font-size:28px;text-align:center;color:#330137;margin:0 0 20px;letter-spacing:-.025em}section{padding:34px 0;border-top:1px solid #e8e3e9}.venue{font-weight:700;color:#6e397c;letter-spacing:.08em}.authors{font-size:19px;margin:0 0 10px}.affil,.muted,figcaption{color:#625c68;font-size:14px}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0}a{color:#6e397c}a.btn,button{background:#330137;color:white;border:0;border-radius:7px;padding:10px 18px;font:inherit;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a2d69e;outline-offset:3px}.abstract{max-width:900px;margin:auto;text-align:justify}figure{margin:20px auto;text-align:center}figure img{max-width:100%;height:auto}figcaption{margin-top:10px}.teaser img{width:100%}.demo{border:1px solid #e3dce5;border-radius:14px;padding:22px;background:#faf8fa}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.timeline{flex:1;min-width:180px;accent-color:#773989}.time{font-variant-numeric:tabular-nums;font-weight:700}.scene{margin-top:20px}.scene h3{margin:0 0 8px;color:#330137}.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.frame{background:white;border:1px solid #e8e3e9;border-radius:8px;overflow:hidden;text-align:center;padding:8px 4px}.frame.ours{border:2px solid #86b881;background:#f3fcf2}.frame img{width:100%;aspect-ratio:1.35;object-fit:contain;display:block}.frame strong{font-size:14px}.frame small{display:block;color:#625c68}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{padding:18px 10px;background:#f6f2f7;text-align:center;border-radius:8px}.metric b{display:block;font-size:29px;color:#330137}.metric small{color:#625c68}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f2f7;padding:18px;border-radius:8px;font-size:13px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px;text-align:right;border-bottom:1px solid #e8e3e9}th:first-child,td:first-child{text-align:left}tr.ours{background:#edf8ec;font-weight:700}footer{text-align:center;color:#625c68;font-size:13px}@media(max-width:720px){header{padding-top:35px}.frames,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{padding:12px}.abstract{text-align:left}main{padding:0 14px 40px}}
 </style></head><body><main><header><div class="venue">AAAI 2027 · MAIN TECHNICAL TRACK</div><h1>StreamOcc: 4D Gaussian Splatting for Stream Occupancy Forecasting</h1><p class="authors">Ye Wu<sup>1,3,*</sup>, Ruiqi Song<sup>2,3,*</sup>, Nanxin Zeng<sup>1</sup>, Junjie Cheng<sup>1</sup>, Ximiao Li<sup>1</sup>, Yunfeng Ai<sup>1,3,†</sup></p><div class="affil"><sup>1</sup> School of Artificial Intelligence, University of Chinese Academy of Sciences<br><sup>2</sup> Institute of Automation, Chinese Academy of Sciences · <sup>3</sup> Waytous Inc.<br>* Equal contribution · † Corresponding author</div><div class="links"><a class="btn" href="https://arxiv.org/pdf/2612.05243">Paper</a><a class="btn" href="https://arxiv.org/abs/2612.05243">arXiv</a><a class="btn" href="https://github.com/jupwalker/StreamOcc">Code</a><a class="btn" href="#visualization">Interactive Demo</a></div></header><figure class="teaser"><img src="assets/method.png" alt="StreamOcc architecture: historical observation encoding, 4D Gaussian generation and future prediction"><figcaption>Historical image features and the current ego state refine Gaussian queries and anchors into a 4D future-scene representation for occupancy sampling and ego-trajectory prediction.</figcaption></figure><section><h2>Abstract</h2><p class="abstract">Vision-based 4D occupancy forecasting provides future scene states for autonomous-driving planning. Existing methods typically predict discrete future frames through latent transition or motion propagation, making them sensitive to accumulated errors and fixed output timestamps. We propose StreamOcc, a direct 4D field modeling framework that represents the forecasting interval using structured 4D Gaussian primitives. Historical multi-view image features and the current ego state are used to iteratively refine Gaussian queries and anchors, forming a unified spatio-temporal field. Semantic occupancy at multiple target timestamps can then be sampled independently and in parallel without autoregressive rollout. The refined ego-state representation also supports future trajectory prediction. Experiments on Occ3D-nuScenes show that StreamOcc achieves the best average semantic mIoU among the compared methods, strong motion planning performance, and an inference speed of 8.0 FPS.</p></section><section id="visualization"><h2>Interactive Occupancy Forecasting</h2><p class="muted">Use the shared timeline to compare all four scenes at the same forecast time. StreamOcc is sampled every 0.05 s; the surround views, ground truth and PreWorld are displayed at the preceding available 0.5 s timestamp. This is an offline visualization, not live model inference.</p><div class="demo"><div class="controls"><button id="play">Play sequence</button><input class="timeline" id="slider" type="range" min="0" max="60" step="1" value="0" aria-label="Forecasting time"><output class="time" id="time">0.00 s</output></div>
+<div id="demo-status" class="muted" role="status"></div>
 <div id="scenes"></div>
 <template id="scene-template">
   <div class="scene">
@@ -39,7 +40,13 @@ const $ = id => document.getElementById(id);
 const slider = $('slider');
 const play = $('play');
 const scenes = [];
-let timer = null;
+const stepCount = Number(slider.max) + 1;
+const bufferSize = 6;
+const imageBuffer = new Map();
+const status = $('demo-status');
+let playing = false;
+let requestId = 0;
+let displayedStep = 0;
 
 for (let number = 1; number <= 4; number++) {
   const scene = $('scene-template').content.firstElementChild.cloneNode(true);
@@ -56,43 +63,90 @@ for (let number = 1; number <= 4; number++) {
   scenes.push({ directory: 'example' + number, views });
 }
 
-function updateFrame(view, src, time) {
-  if (view.image.getAttribute('src') !== src) view.image.src = src;
-  view.time.textContent = 't = ' + time + ' s';
-}
-
-function render() {
-  const step = Number(slider.value);
+function describeStep(step) {
   const referenceStep = Math.floor(step / 10);
-  const time = (step * 0.05).toFixed(2);
-  const referenceTime = (referenceStep * 0.5).toFixed(2);
-  $('time').textContent = time + ' s';
+  const time = (step * 0.05).toFixed(2) + ' s';
+  const referenceTime = (referenceStep * 0.5).toFixed(2) + ' s';
 
-  for (const { directory, views } of scenes) {
-    updateFrame(views.surround, `surround/${directory}/combined_${referenceStep}.jpg`, referenceTime);
-    updateFrame(views.gt, `imgs/${directory}/voxel_semantics_${referenceStep}.png`, referenceTime);
-    updateFrame(views.preworld, `imgs/${directory}/preworld_pred_semantics_${referenceStep}.png`, referenceTime);
-    updateFrame(views.pred, `imgs/${directory}/pred_semantics_${step}.png`, time);
+  return scenes.flatMap(({ directory, views }) => [
+    { view: views.surround, src: `surround/${directory}/combined_${referenceStep}.jpg`, time: referenceTime },
+    { view: views.gt, src: `imgs/${directory}/voxel_semantics_${referenceStep}.png`, time: referenceTime },
+    { view: views.preworld, src: `imgs/${directory}/preworld_pred_semantics_${referenceStep}.png`, time: referenceTime },
+    { view: views.pred, src: `imgs/${directory}/pred_semantics_${step}.png`, time }
+  ]);
+}
 
-    if (step < Number(slider.max)) {
-      const next = new Image();
-      next.src = `imgs/${directory}/pred_semantics_${step + 1}.png`;
+function loadImage(src) {
+  if (!imageBuffer.has(src)) {
+    const image = new Image();
+    image.src = src;
+    const ready = image.decode().then(() => image, () => {
+      if (imageBuffer.get(src) === ready) imageBuffer.delete(src);
+      return null;
+    });
+    imageBuffer.set(src, ready);
+  }
+  return imageBuffer.get(src);
+}
+
+function bufferSteps(step, count) {
+  const steps = Array.from({ length: count }, (_, offset) =>
+    describeStep((step + offset) % stepCount)
+  );
+  const needed = new Set(steps.flatMap(frames => frames.map(frame => frame.src)));
+  for (const src of imageBuffer.keys()) {
+    if (!needed.has(src)) imageBuffer.delete(src);
+  }
+  return steps.map(frames => Promise.all(frames.map(async frame => ({
+    ...frame,
+    image: await loadImage(frame.src)
+  }))));
+}
+
+function showStep(step, frames) {
+  for (const { view, image, time } of frames) {
+    if (view.image !== image) {
+      image.alt = view.image.alt;
+      view.image.replaceWith(image);
+      view.image = image;
     }
+    view.time.textContent = 't = ' + time;
+  }
+  displayedStep = step;
+  slider.value = step;
+  $('time').textContent = (step * 0.05).toFixed(2) + ' s';
+}
+
+function setPlaying(value) {
+  playing = value;
+  play.textContent = value ? 'Pause' : 'Play sequence';
+}
+
+async function requestStep(step) {
+  const id = ++requestId;
+  const buffered = bufferSteps(step, playing ? bufferSize : 1);
+  status.textContent = '';
+  let [frames] = await Promise.all(buffered);
+
+  while (id === requestId) {
+    if (frames.some(frame => !frame.image)) {
+      setPlaying(false);
+      slider.value = displayedStep;
+      status.textContent = 'A frame could not be loaded. Try playing or choosing a time again.';
+      return;
+    }
+    showStep(step, frames);
+    if (!playing) return;
+
+    step = (step + 1) % stepCount;
+    const [next] = bufferSteps(step, bufferSize);
+    [frames] = await Promise.all([next, new Promise(resolve => setTimeout(resolve, 100))]);
   }
 }
 
-slider.oninput = render;
+slider.oninput = () => requestStep(Number(slider.value));
 play.onclick = () => {
-  if (timer !== null) {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = 'Play sequence';
-  } else {
-    timer = setInterval(() => {
-      slider.value = (Number(slider.value) + 1) % (Number(slider.max) + 1);
-      render();
-    }, 100);
-    play.textContent = 'Pause';
-  }
+  setPlaying(!playing);
+  requestStep(Number(slider.value));
 };
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('bib').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select and copy the text below'}};render();</script></body></html>
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('bib').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select and copy the text below'}};requestStep(Number(slider.value));</script></body></html>
