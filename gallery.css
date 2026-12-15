@@ -1,0 +1,112 @@
+#visualization .demo{padding-top:0}
+#bar{position:sticky;top:0;z-index:3;background:#faf8faee;backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid #e3dce5}
+#controls{margin:0;flex-wrap:nowrap;gap:7px;min-width:0}
+#controls button,#rate,#choices button,#angles button,#close{font:600 13px/1 system-ui;min-height:34px;padding:0 11px;border-radius:7px}
+#choices button,#angles button,#controls .step,#close{color:#64376e;background:transparent}
+#choices button:hover,#angles button:hover,#controls .step:hover,#close:hover{background:#eee6f0}
+#choices button[aria-pressed=true],#angles button[aria-pressed=true]{background:#330137;color:#fff}
+#play{min-width:84px;display:flex;align-items:center;justify-content:center;gap:8px;background:#663271}
+#play:hover{background:#4a1755}
+#play:before{content:'';border:5px solid transparent;border-left:8px solid white;border-right:none}
+#play.playing:before{box-sizing:content-box;width:3px;height:10px;border:solid white;border-width:0 3px}
+#controls .step{padding:0;width:30px;flex-shrink:0;display:grid;place-items:center}
+.step:before{content:'';height:7px;width:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#prev:before{transform:rotate(-135deg)}
+.step:disabled{opacity:.35;cursor:default}
+#slider{min-width:20px;cursor:pointer;margin:0;height:30px}
+#rate{border:1px solid #dcd3df;background:white;padding:0 5px;color:#330137}
+#time{min-width:56px;text-align:center;font-size:14px;color:#421b4b;background:#efe7f2;padding:4px 0;border-radius:6px}
+#status{color:#952526;font-size:14px}
+#scenes .scene{margin-top:12px}
+#scenes .scene+.scene{margin-top:5px}
+#zoom{width:min(1080px,95vw);color:#330137;border:0;border-radius:12px;padding:16px}
+#zoom::backdrop{background:#1a101fd6}
+.zoom-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#large{display:block;width:100%;object-fit:contain;height:min(66vh,65vw);margin:10px auto}
+#large[hidden]{display:none}
+#angles{display:flex;justify-content:center;gap:4px;margin:6px 0}
+#comparison{margin:0 auto 14px;width:min(100%,148vh)}
+#comparison:not([data-view=all]){width:min(100%,51vh)}
+@media(min-width:840px){
+ #comparison:not([data-view=all]){display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+}
+#comparison figure{margin:0}
+#comparison figcaption{text-align:left;font-size:12px;font-weight:600;margin:6px 0 3px}
+#comparison figure div{overflow:hidden;border-radius:5px;aspect-ratio:16/3}
+#comparison img{display:block;width:100%;max-width:none}
+#comparison:not([data-view=all]) figure div{aspect-ratio:16/9}
+#comparison:not([data-view=all]) img{width:300%}
+#comparison[data-view=center] img{transform:translateX(-33.333333%)}
+#comparison[data-view=right] img{transform:translateX(-66.666667%)}
+#zoom-controls{padding:8px 0;border-bottom:1px solid #ebe5ed}
+#close{background:#f4eff5}
+#large.bev{image-rendering:pixelated}
+@media(max-width:700px){
+ #controls{gap:2px}
+ #controls #play{min-width:60px;padding:0 5px;font-size:12px;gap:4px}
+ #controls .step{width:25px}
+ #time,#rate{font-size:12px;min-width:44px}
+ #controls #rate{padding:0 2px}
+ #choices button,#angles button{padding:0 8px}
+ #zoom{padding:10px}
+ #caption{font-size:14px}
+}
+.key{font-size:14px;margin-top:10px}
+.key summary{cursor:pointer;color:#6e397c;font-weight:600}
+.key div{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0002;margin-right:6px}
+@media(min-width:1081px){
+ #visualization{margin-inline:clamp(-54px,540px - 50vw,0px)}
+}
+/* Match two 27%-high strips plus their 3px gap to each square.
+   Each card has 12px horizontal inset. The row has three equal gaps. */
+#scenes .frames{
+ --column-gap:5px;
+ --square:calc((100% - 3 * var(--column-gap) - 4 * 12px + 3px / .54) / (3 + 1 / .54));
+ grid-template-columns:1fr repeat(3,calc(var(--square) + 12px));
+ gap:var(--column-gap);align-items:stretch
+}
+@media(min-width:761px){
+ #scenes .front{gap:8px}
+ #scenes .frames strong{display:grid;place-items:center}
+}
+@media(min-width:761px) and (max-width:825px){
+ #scenes .frames strong{min-height:30px}
+}
+.front{display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:6px;padding:10px 5px;background:white;border:1px solid #e8e3e9;border-radius:8px;text-align:center;line-height:1.25}
+.front-images{margin:auto 0;overflow:hidden;border-radius:4px;display:grid;gap:3px;background:#eee9ef}
+.front-image{min-width:0}
+.front:has(.front-image:hover){border-color:#773989}
+.front-image{display:block;width:100%;padding:0;background:none;border:0;border-radius:0;cursor:zoom-in}
+.front-image:focus-visible{outline-offset:-3px}
+/* Center the 3x1 mosaic at 26% / 48% / 26%. Zoom keeps the full image. */
+.front-image img{display:block;width:100%;height:auto;aspect-ratio:100/27;object-fit:cover;object-position:center}
+.front>strong{font-size:clamp(12px,1.32vw,15px)}
+#scenes .frame{display:flex;gap:8px;flex-direction:column;justify-content:space-between;align-items:center;color:#292433;padding:10px 5px;line-height:1.25;min-width:0;cursor:zoom-in}
+#scenes .frame:hover{border-color:#773989}
+#scenes .frame.ours{padding:9px 4px}
+#scenes .frame img{margin:auto 0;aspect-ratio:1;background:white;object-fit:contain}
+#scenes .frame.bev img{image-rendering:pixelated}
+#scenes .frame strong{font-size:clamp(12px,1.32vw,15px)}
+@media(max-width:760px){
+ #scenes .frames{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .front{grid-column:1/-1;gap:4px}
+ #scenes .frame{padding:6px 2px;gap:3px}
+ #scenes .frame.ours{padding:5px 1px}
+ #scenes .frame strong{font-size:12px;min-height:30px;display:grid;place-items:center}
+ #scenes .front strong{min-height:0;display:block}
+ #scenes .frame img{margin:4px 0}
+}
+
+#visualization{scroll-margin-top:8px}
+#visualization .demo{background:#faf8fb;border-color:#e3dce6}
+#scenes .frame.ours{background:#f4faf4;border-color:#8aba8f}
+#scenes .frame.ours strong{color:#255b32}
+#scenes .frame.ours:hover{border-color:#408856}
+#scenes .frame:focus-visible{outline-offset:1px}
+#scenes .frame img{border-radius:4px}
+#visualization a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a2d69e}
+@media(max-width:760px){
+ #visualization .demo{padding-inline:7px}
+ #visualization h2{font-size:23px;line-height:1.25}
+}
