@@ -2,9 +2,8 @@
 #visualization .demo{padding:0 14px 10px}
 #bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;border:0}
 #choices,#foot{display:flex;align-items:center;gap:4px}
-#switcher{padding-right:18px;border-right:1px solid #ddd6e0}
+#switcher{margin:auto}
 #choices:before{content:'Scene';font-size:13px;color:#625c68;margin-right:5px}
-#controls{flex:1}
 #status:not(:empty){width:100%}
 #choices button{min-width:34px}
 #scenes .scene{margin:0}

@@ -1,21 +1,9 @@
 #visualization .demo{padding-top:0}
 #bar{position:sticky;top:0;z-index:3;background:#faf8faee;backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid #e3dce5}
-#controls{margin:0;flex-wrap:nowrap;gap:7px;min-width:0}
-#controls button,#rate,#choices button,#angles button,#close{font:600 13px/1 system-ui;min-height:34px;padding:0 11px;border-radius:7px}
-#choices button,#angles button,#controls .step,#close{color:#64376e;background:transparent}
-#choices button:hover,#angles button:hover,#controls .step:hover,#close:hover{background:#eee6f0}
+#choices button,#angles button,#close{font:600 13px/1 system-ui;min-height:34px;padding:0 11px;border-radius:7px}
+#choices button,#angles button,#close{color:#64376e;background:transparent}
+#choices button:hover,#angles button:hover,#close:hover{background:#eee6f0}
 #choices button[aria-pressed=true],#angles button[aria-pressed=true]{background:#330137;color:#fff}
-#play{min-width:84px;display:flex;align-items:center;justify-content:center;gap:8px;background:#663271}
-#play:hover{background:#4a1755}
-#play:before{content:'';border:5px solid transparent;border-left:8px solid white;border-right:none}
-#play.playing:before{box-sizing:content-box;width:3px;height:10px;border:solid white;border-width:0 3px}
-#controls .step{padding:0;width:30px;flex-shrink:0;display:grid;place-items:center}
-.step:before{content:'';height:7px;width:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
-#prev:before{transform:rotate(-135deg)}
-.step:disabled{opacity:.35;cursor:default}
-#slider{min-width:20px;cursor:pointer;margin:0;height:30px}
-#rate{border:1px solid #dcd3df;background:white;padding:0 5px;color:#330137}
-#time{min-width:56px;text-align:center;font-size:14px;color:#421b4b;background:#efe7f2;padding:4px 0;border-radius:6px}
 #status{color:#952526;font-size:14px}
 #scenes .scene{margin-top:12px}
 #scenes .scene+.scene{margin-top:5px}
@@ -38,15 +26,9 @@
 #comparison:not([data-view=all]) img{width:300%}
 #comparison[data-view=center] img{transform:translateX(-33.333333%)}
 #comparison[data-view=right] img{transform:translateX(-66.666667%)}
-#zoom-controls{padding:8px 0;border-bottom:1px solid #ebe5ed}
 #close{background:#f4eff5}
 #large.bev{image-rendering:pixelated}
 @media(max-width:700px){
- #controls{gap:2px}
- #controls #play{min-width:60px;padding:0 5px;font-size:12px;gap:4px}
- #controls .step{width:25px}
- #time,#rate{font-size:12px;min-width:44px}
- #controls #rate{padding:0 2px}
  #choices button,#angles button{padding:0 8px}
  #zoom{padding:10px}
  #caption{font-size:14px}

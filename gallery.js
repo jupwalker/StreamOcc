@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const slider = $('slider'), play = $('play'), zoom = $('zoom');
+const zoom = $('zoom');
+const fps=30, frameCount=3*fps+1, interval=1000/(fps*0.5);
 const compact = !!$('choices');
 const views = [
   ['rgb','Front RGB',15], ['ego','Front OCC',3],
@@ -8,7 +9,7 @@ const views = [
   ['gt','Ground Truth',15], ['pred','StreamOcc (Ours)',3]
 ];
 const cards = [];
-let current = 0, playing = false, revision = 0, enlarged = null, timer;
+let current = 0, revision = 0, enlarged = null, timer;
 const buffer = new Map();
 
 function detail(card, step) {
@@ -82,7 +83,6 @@ function createScene(sample, index) {
       enlarged=card;
       chooseCamera('all');
       updateZoom();
-      $('zoom-controls').append($('controls'));
       zoom.showModal();
     };
     cards.push(card);
@@ -91,7 +91,6 @@ function createScene(sample, index) {
 if (!compact) samples.forEach(createScene);
 $('close').onclick = () => zoom.close();
 zoom.onclose = () => {
-  $('status').before($('controls'));
   enlarged=null;
 };
 
@@ -119,29 +118,20 @@ function visibleCards(all){
   }
   return all.filter(c=>visible.has(c.sample) || c.sample===enlarged?.sample);
 }
-function setPlaying(value) {
-  playing=value;
-  play.textContent=value?'Pause':'Play';
-  play.classList.toggle('playing',value);
-  play.setAttribute('aria-label',value?'Pause sequence':'Play sequence');
-}
 async function seek(step, deadline=performance.now()) {
   clearTimeout(timer);
   const request=++revision;
-  const fps=Number(slider.max)/3;
   const active=compact ? cards : visibleCards(cards);
   const frame=active.map(c=>detail(c,step));
   const upcoming = new Set(frame.map(f=>f.src));
-  for(let n=1;n<=(playing?3:1);n++) {
-    active.forEach(c=>upcoming.add(detail(c,(step+n)%(3*fps+1)).src));
+  for(let n=1;n<=3;n++) {
+    active.forEach(c=>upcoming.add(detail(c,(step+n)%frameCount).src));
   }
   for(const url of buffer.keys()) if(!upcoming.has(url)) buffer.delete(url);
   upcoming.forEach(load);
   const images=await Promise.all(frame.map(f=>load(f.src)));
   if(request!==revision) return;
   if(images.includes(null)) {
-    setPlaying(false);
-    slider.value=current;
     $('status').textContent='Could not load '+frame[images.indexOf(null)].src;
     return;
   }
@@ -154,35 +144,18 @@ async function seek(step, deadline=performance.now()) {
     }
   });
   current=step;
-  slider.value=step;
-  const seconds=(step/fps).toFixed(2);
-  slider.setAttribute('aria-valuetext',seconds+' seconds');
-  $('prev').disabled=step===0;
-  $('next').disabled=step===Number(slider.max);
-  $('time').textContent=seconds+' s';
   updateZoom();
-  if(playing){
-    // Use a running deadline so timer rounding does not accumulate over 90 steps.
-    const interval=1000/fps/Number($('rate').value);
-    const now=performance.now();
-    const next=Math.max(now-interval,deadline+interval);
-    timer=setTimeout(()=>seek((step+1)%(3*fps+1),next),next-now);
-  }
+  // Keep the half-speed loop on a running deadline to avoid timer drift.
+  const now=performance.now();
+  const next=Math.max(now-interval,deadline+interval);
+  timer=setTimeout(()=>seek((step+1)%frameCount,next),next-now);
 }
-function stepFrame(delta){
-  setPlaying(false);
-  seek(Math.min(Number(slider.max),Math.max(0,current+delta)));
-}
-$('prev').onclick=()=>stepFrame(-1);
-$('next').onclick=()=>stepFrame(1);
-slider.oninput=()=>seek(Number(slider.value));
-play.onclick=()=>{setPlaying(!playing);seek(Number(slider.value));};
 if($('bib')) $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('bib').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select and copy the text below'}};
 if (compact) setupFocus();
 else {
   const rows=document.querySelectorAll('.scene');
   const observer=new IntersectionObserver(entries=>{
-    if(entries.some(e=>e.isIntersecting)) seek(Number(slider.value));
+    if(entries.some(e=>e.isIntersecting)) seek(current);
   },{rootMargin:'150px 0px'});
   rows.forEach(row=>observer.observe(row));
   seek(0);

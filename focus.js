@@ -6,7 +6,7 @@ function setupFocus(){
     cards.length=0;
     $('scenes').replaceChildren();
     createScene(samples[i],i);
-    seek(Number(slider.value));
+    seek(current);
   }
   samples.forEach((_,i)=>{
     const tab=document.createElement('button');
